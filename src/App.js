@@ -1,23 +1,29 @@
-import logo from './logo.svg';
+import React, { useState } from 'react';
 import './App.css';
+import TransactionForm from './TransactionForm';
+import PositionTable from './PositionTable';
+import MessageBox from './MessageBox';
 
 function App() {
+  const [refresh, setRefresh] = useState(0);
+  const [msg, setMsg] = useState({ type: '', text: '' });
+
+  const showInfo = text => setMsg({ type: 'info', text });
+  const showError = text => setMsg({ type: 'error', text });
+  const hideMsg = () => setMsg({ type: '', text: '' });
+
   return (
     <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+      <h1>Position Management</h1>
+      <MessageBox type={msg.type} message={msg.text} onClose={hideMsg} />
+      <TransactionForm 
+        onSuccess={() => {
+          setRefresh(r => r + 1);
+          showInfo('Transaction submitted successfully!');
+        }}
+        onError={showError}
+      />
+      <PositionTable refresh={refresh} onError={showError} />
     </div>
   );
 }
