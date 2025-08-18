@@ -11,9 +11,24 @@ const initialState = {
 };
 
 
-export default function TransactionForm({ onSuccess, onError }) {
+export default function TransactionForm({ onSuccess, onError, editTx }) {
 
   const [form, setForm] = useState(initialState);
+  // Populate form when editing
+  useEffect(() => {
+    if (editTx) {
+      setForm({
+        tradeId: editTx.tradeId?.toString() || '',
+        version: editTx.version?.toString() || '',
+        securityCode: editTx.securityCode || '',
+        quantity: editTx.quantity?.toString() || '',
+        action: 'UPDATE',
+        direction: editTx.direction || 'Buy',
+      });
+    } else {
+      setForm(initialState);
+    }
+  }, [editTx]);
   const [error, setError] = useState('');
   const lastTradeId = useRef('');
 
@@ -42,6 +57,12 @@ export default function TransactionForm({ onSuccess, onError }) {
       if (onError) onError('All fields are required.');
       return;
     }
+    // Validation: For INSERT, version must be 1
+    if (form.action === 'INSERT' && String(form.version) !== '1') {
+      setError('For INSERT, version must be 1.');
+      if (onError) onError('For INSERT, version must be 1.');
+      return;
+    }
     try {
       await axios.post('http://localhost:8080/transactions', {
         tradeId: Number(form.tradeId),
@@ -67,7 +88,7 @@ export default function TransactionForm({ onSuccess, onError }) {
       </div>
       <div>
         <label htmlFor="version">Version</label>
-        <input name="version" id="version" value={form.version} onChange={handleChange} placeholder="e.g. 1" />
+        <input name="version" id="version" value={form.version} onChange={handleChange} placeholder="e.g. 1" readOnly />
       </div>
       <div>
         <label htmlFor="securityCode">Security Code</label>
@@ -92,7 +113,7 @@ export default function TransactionForm({ onSuccess, onError }) {
           <option value="Sell">Sell</option>
         </select>
       </div>
-      {error && <div className="error">{error}</div>}
+      {/* {error && <div className="error">{error}</div>} */}
       <button type="submit">Submit Transaction</button>
     </form>
   );
